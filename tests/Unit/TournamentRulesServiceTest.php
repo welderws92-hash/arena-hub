@@ -32,3 +32,23 @@ test('returns false for someone falt 1 day before their 16th birthday', function
 
      expect($result)->toBeFalse();
 });
+
+test('calculates the prize distribution', function (){
+$service = new TournamentRuleService();
+
+$result = $service->calculatePrizeDistribution(50.00, 8);
+
+expect($result['gross_total'])->toBe(400.00);
+expect($result['platform_fee'])->toBe(40.00);
+expect($result['net_prize_pool'])->toBe(360.00);
+expect($result['first_place'])->toBe(252.00);
+expect($result['second_place'])->toBe(108.00);
+});
+test('calculate the ranking', function (){
+    $service = new TournamentRuleService();
+
+    $result = $service->calculateUpdateRanking(100, true);
+    $result = $service->calculateUpdateRanking(100, false);
+    expect($result)->toBe(125);
+    expect($result)->toBe(90);
+});
