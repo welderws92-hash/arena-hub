@@ -1,54 +1,69 @@
 <?php
 
+namespace Tests\Unit;
 use App\Services\TournamentRuleService;
+use PHPUnit\Framework\TestCase;
 
-test('returns true for someone aged 16', function (){
-    $service = new TournamentRuleService();
+class TournamentRulesServiceTest extends TestCase
+{
+    public function testReturnsTrueForSomeoneAged16(): void
+    {
+        $service = new TournamentRuleService();
 
-    $result = $service->isElegibleAge('2010-05-10', '2026-11-26');
+        $result = $service->isElegibleAge('2010-05-10', '2026-11-26');
 
-    expect($result)->toBeTrue();
-});
+        $this->assertTrue($result);
+    }
 
-test('returns false for someone aged 15', function (){
-    $service = new TournamentRuleService();
+    public function testReturnsFalseForSomeoneAged15(): void
+    {
 
-    $result=$service->isElegibleAge('2011-05-10', '2026-11-26');
-    
-        expect($result)->toBeFalse();
-});
+        $service = new TournamentRuleService();
 
-test ('returns false for someone born in the future', function (){
-    $service = new TournamentRuleService();
+        $result = $service->isElegibleAge('2011-05-10', '2026-11-26');
 
-    $result=$service->isElegibleAge('2027-01-01', '2026-11-26');
+        $this->assertFalse($result);
+    }
 
-    expect($result)->toBeFalse();
-});
-test('returns false for someone falt 1 day before their 16th birthday', function (){
-    $service = new TournamentRuleService();
+    public function testReturnsFalseForSomeoneBornInTheFuture(): void
+    {
+        $service = new TournamentRuleService();
 
-    $result=$service -> isElegibleAge('2010-11-27', '2026-11-26');
+        $result = $service->isElegibleAge('2027-01-01', '2026-11-26');
 
-     expect($result)->toBeFalse();
-});
+        $this->assertFalse($result);
+    }
 
-test('calculates the prize distribution', function (){
-$service = new TournamentRuleService();
+    public function testReturnsFalseForSomeoneOneDayBeforeTheir16thBirthday(): void
+    {
+        $service = new TournamentRuleService();
 
-$result = $service->calculatePrizeDistribution(50.00, 8);
+        $result = $service->isElegibleAge('2010-11-27', '2026-11-26');
 
-expect($result['gross_total'])->toBe(400.00);
-expect($result['platform_fee'])->toBe(40.00);
-expect($result['net_prize_pool'])->toBe(360.00);
-expect($result['first_place'])->toBe(252.00);
-expect($result['second_place'])->toBe(108.00);
-});
-test('calculate the ranking', function (){
-    $service = new TournamentRuleService();
+        $this->assertFalse($result);
+    }
 
-    $result = $service->calculateUpdateRanking(100, true);
-    $result = $service->calculateUpdateRanking(100, false);
-    expect($result)->toBe(125);
-    expect($result)->toBe(90);
-});
+    public function testCalculatesThePrizeDistribution(): void
+    {
+        $service = new TournamentRuleService();
+
+        $result = $service->calculatePrizeDistribution(50.00, 8);
+
+        $this->assertSame(400.00, $result['gross_total']);
+        $this->assertSame(40.00, $result['platform_fee']);
+        $this->assertSame(360.00, $result['net_prize_pool']);
+        $this->assertSame(252.00, $result['first_place']);
+        $this->assertSame(108.00, $result['second_place']);
+    }
+
+    public function testCalculatesTheRanking(): void
+    {
+        $service = new TournamentRuleService();
+
+        $winnerPoints = $service->calculateUpdateRanking(100, true);
+        $loserPoints = $service->calculateUpdateRanking(100, false);
+
+        $this->assertSame(125, $winnerPoints);
+        $this->assertSame(90, $loserPoints);
+    }
+}
